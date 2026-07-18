@@ -1,0 +1,1322 @@
+<title>Meridian Point — Tidewatch Station 4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg-1: #eaf3f4;
+    --bg-2: #cfe8ea;
+    --bg-3: #b9dadd;
+    --ink: #0b2530;
+    --muted: #4c6b70;
+    --faint: #7d989b;
+    --glass-bg: rgba(255, 255, 255, 0.26);
+    --glass-bg-strong: rgba(255, 255, 255, 0.46);
+    --glass-edge-hi: rgba(255, 255, 255, 0.95);
+    --glass-edge-lo: rgba(255, 255, 255, 0.1);
+    --glass-shadow: rgba(15, 60, 65, 0.22);
+    --accent: #d97536;
+    --on-accent: #3a1c05;
+    --accent-ink: #7a3d15;
+    --tide: #1f9e96;
+    --tide-ink: #0e5a55;
+    --status-good: #3f9d6e;
+    --status-warn: #c98a26;
+    --status-bad: #c0533c;
+    --grid-line: rgba(11, 37, 48, 0.1);
+    --sheen: rgba(255, 255, 255, 0.5);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-1: #061620;
+      --bg-2: #0a2530;
+      --bg-3: #0d3242;
+      --ink: #e9f5f4;
+      --muted: #9fc3c2;
+      --faint: #5f8586;
+      --glass-bg: rgba(255, 255, 255, 0.045);
+      --glass-bg-strong: rgba(255, 255, 255, 0.08);
+      --glass-edge-hi: rgba(255, 255, 255, 0.55);
+      --glass-edge-lo: rgba(255, 255, 255, 0.03);
+      --glass-shadow: rgba(0, 0, 0, 0.55);
+      --accent: #f2a340;
+      --on-accent: #3a1c05;
+      --accent-ink: #ffd8a0;
+      --tide: #3fd0c9;
+      --tide-ink: #9df0ea;
+      --status-good: #59c98d;
+      --status-warn: #e0a83e;
+      --status-bad: #e07a63;
+      --grid-line: rgba(255, 255, 255, 0.09);
+      --sheen: rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg-1: #061620;
+    --bg-2: #0a2530;
+    --bg-3: #0d3242;
+    --ink: #e9f5f4;
+    --muted: #9fc3c2;
+    --faint: #5f8586;
+    --glass-bg: rgba(255, 255, 255, 0.045);
+    --glass-bg-strong: rgba(255, 255, 255, 0.08);
+    --glass-edge-hi: rgba(255, 255, 255, 0.55);
+    --glass-edge-lo: rgba(255, 255, 255, 0.03);
+    --glass-shadow: rgba(0, 0, 0, 0.55);
+    --accent: #f2a340;
+    --on-accent: #3a1c05;
+    --accent-ink: #ffd8a0;
+    --tide: #3fd0c9;
+    --tide-ink: #9df0ea;
+    --status-good: #59c98d;
+    --status-warn: #e0a83e;
+    --status-bad: #e07a63;
+    --grid-line: rgba(255, 255, 255, 0.09);
+    --sheen: rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] {
+    --bg-1: #eaf3f4;
+    --bg-2: #cfe8ea;
+    --bg-3: #b9dadd;
+    --ink: #0b2530;
+    --muted: #4c6b70;
+    --faint: #7d989b;
+    --glass-bg: rgba(255, 255, 255, 0.26);
+    --glass-bg-strong: rgba(255, 255, 255, 0.46);
+    --glass-edge-hi: rgba(255, 255, 255, 0.95);
+    --glass-edge-lo: rgba(255, 255, 255, 0.1);
+    --glass-shadow: rgba(15, 60, 65, 0.22);
+    --accent: #d97536;
+    --on-accent: #3a1c05;
+    --accent-ink: #7a3d15;
+    --tide: #1f9e96;
+    --tide-ink: #0e5a55;
+    --status-good: #3f9d6e;
+    --status-warn: #c98a26;
+    --status-bad: #c0533c;
+    --grid-line: rgba(11, 37, 48, 0.1);
+    --sheen: rgba(255, 255, 255, 0.5);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg-1);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; }
+
+  #caustics {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.85;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(ellipse 90% 60% at 50% -10%, var(--bg-3), transparent 60%),
+      linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-1) 75%, var(--bg-2) 100%);
+    opacity: 0.82;
+    pointer-events: none;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .sheen {
+    position: fixed;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(75deg, transparent 42%, var(--sheen) 50%, transparent 58%);
+    transform: translateX(-55%) rotate(6deg);
+    animation: sheenSweep 11s ease-in-out infinite;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes sheenSweep {
+    0%, 100% { transform: translateX(-55%) rotate(6deg); }
+    50% { transform: translateX(55%) rotate(6deg); }
+  }
+
+  /* ---------- glass core ---------- */
+
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(150deg, var(--glass-bg-strong), var(--glass-bg) 65%);
+    border: 1px solid var(--glass-edge-lo);
+    border-radius: 20px;
+    backdrop-filter: blur(30px) saturate(190%);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    box-shadow: 0 20px 44px -18px var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--glass-edge-hi), transparent 30%, transparent 70%, var(--glass-edge-lo));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ---------- nav ---------- */
+
+  .topnav {
+    position: sticky;
+    top: 0.85rem;
+    z-index: 50;
+    max-width: 1080px;
+    margin: 0.85rem auto 0;
+    padding: 0.65rem 0.85rem 0.65rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 999px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.35rem;
+    font-size: 0.8rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  .nav-links a {
+    position: relative;
+    text-decoration: none;
+    color: var(--muted);
+    padding-bottom: 3px;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -3px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--tide);
+    transition: right 0.28s ease;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-links a.active {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .nav-links a.active::after { right: 0; }
+
+  .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+  /* ---------- buttons ---------- */
+
+  .btn {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge-lo);
+    background: var(--glass-bg);
+    color: var(--ink);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px var(--glass-shadow); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .btn-ghost.icon {
+    width: 2.3rem;
+    height: 2.3rem;
+    padding: 0;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+
+  .btn.chip {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .btn.chip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--tide) 22%, transparent);
+    border-color: color-mix(in srgb, var(--tide) 45%, transparent);
+    color: var(--tide-ink);
+    font-weight: 600;
+  }
+
+  .btn.day[aria-pressed="true"] {
+    background: var(--tide);
+    color: #04211f;
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  section.view { scroll-margin-top: 5.5rem; margin-bottom: 4rem; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tide-ink);
+    margin: 0 0 0.5rem;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    font-weight: 600;
+    font-size: clamp(2.1rem, 4.4vw, 3rem);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+    line-height: 1.05;
+  }
+
+  h2.section-title {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.8vw, 1.9rem);
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+
+  .masthead-meta {
+    text-align: right;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .masthead-meta strong { color: var(--ink); font-weight: 600; }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+
+  .hero {
+    grid-column: span 4;
+    padding: 2.1rem 2.3rem 1.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -25%;
+    width: 70%;
+    height: 160%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--tide) 30%, transparent), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: driftGlow 14s ease-in-out infinite;
+  }
+
+  @keyframes driftGlow {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-6%, 5%) scale(1.12); }
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .hero-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  .tide-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    color: var(--tide-ink);
+    background: color-mix(in srgb, var(--tide) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tide) 40%, transparent);
+    padding: 0.3rem 0.65rem 0.3rem 0.55rem;
+    border-radius: 999px;
+  }
+
+  .tide-state .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tide);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tide) 55%, transparent);
+    animation: ping 2.2s cubic-bezier(0.4, 0, 0.4, 1) infinite;
+  }
+
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tide) 55%, transparent); }
+    70% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--tide) 0%, transparent); }
+    100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tide) 0%, transparent); }
+  }
+
+  .hero-reading { display: flex; align-items: baseline; gap: 0.6rem; }
+  .hero-reading .num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(3.6rem, 8.4vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .hero-reading .unit { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.1rem; color: var(--muted); }
+  .hero-caption { font-size: 0.95rem; color: var(--muted); max-width: 46ch; line-height: 1.5; }
+
+  .hero-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-top: 0.2rem; }
+
+  .tide-chart-wrap { margin-top: 0.25rem; }
+  .tide-chart-wrap canvas { width: 100%; height: 120px; display: block; }
+
+  .tide-marks {
+    display: flex;
+    justify-content: space-between;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--faint);
+    margin-top: 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tide-marks span strong { color: var(--muted); font-weight: 600; }
+
+  .side-col { grid-column: span 2; display: flex; flex-direction: column; gap: 1rem; }
+  .panel { padding: 1.35rem 1.5rem; }
+  .panel h2.label {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+
+  .weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1rem; }
+  .stat dt { font-size: 0.7rem; color: var(--faint); margin-bottom: 0.15rem; }
+  .stat dd {
+    margin: 0;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .stat dd small { font-weight: 400; font-size: 0.72rem; color: var(--muted); margin-left: 0.2rem; }
+
+  .moon-row { display: flex; align-items: center; gap: 0.9rem; }
+  .moon-disc {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--accent) 70%, white 10%), var(--accent) 55%, color-mix(in srgb, var(--accent) 60%, black 35%) 100%);
+    box-shadow: inset -8px -3px 10px rgba(0,0,0,0.35);
+    animation: moonGlow 5s ease-in-out infinite;
+  }
+  @keyframes moonGlow {
+    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+    50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  }
+  .moon-text .name { font-size: 0.92rem; font-weight: 600; }
+  .moon-text .sub { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ---------- wave divider ---------- */
+
+  .wave-divider {
+    position: relative;
+    height: 130px;
+    overflow: hidden;
+    margin: 0.5rem 0 2.5rem;
+    border-radius: 20px;
+  }
+  .wave-divider svg { position: absolute; top: 0; left: 0; width: 200%; height: 100%; }
+  .wave-back { animation: waveScroll 26s linear infinite reverse; opacity: 0.45; }
+  .wave-front { animation: waveScroll 15s linear infinite; opacity: 0.85; }
+  @keyframes waveScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ---------- forecast ---------- */
+
+  .forecast-panel { grid-column: span 6; padding: 2rem 2.2rem; }
+  .day-select { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  #forecastChartWrap { transition: opacity 0.22s ease; }
+  #forecastChartWrap canvas { width: 100%; height: 220px; display: block; }
+
+  .extrema-table {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+  }
+  .extrema-cell {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-edge-lo);
+  }
+  .extrema-cell .k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .extrema-cell .v { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 600; margin-top: 0.25rem; }
+
+  /* ---------- buoys ---------- */
+
+  .filter-row { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .buoy-grid { grid-column: span 6; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+  .buoy-card {
+    padding: 1.15rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease, max-height 0.25s ease;
+  }
+  .buoy-card:hover { transform: translateY(-4px); }
+  .buoy-card.hidden-filter { display: none; }
+
+  .buoy-top { display: flex; justify-content: space-between; align-items: center; }
+  .buoy-id { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.85rem; font-weight: 600; }
+
+  .pill {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.good { color: var(--status-good); background: color-mix(in srgb, var(--status-good) 16%, transparent); }
+  .pill.good::before { animation: ping 2.4s cubic-bezier(0.4,0,0.4,1) infinite; }
+  .pill.warn { color: var(--status-warn); background: color-mix(in srgb, var(--status-warn) 16%, transparent); }
+  .pill.bad { color: var(--status-bad); background: color-mix(in srgb, var(--status-bad) 16%, transparent); }
+
+  .buoy-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+  .buoy-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .buoy-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease;
+    opacity: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .buoy-card.expanded .buoy-detail { max-height: 100px; opacity: 1; margin-top: 0.2rem; }
+  .buoy-detail b { color: var(--ink); }
+
+  .btn.details { align-self: flex-start; margin-top: 0.15rem; }
+  .btn.details .chevron { transition: transform 0.2s ease; display: inline-block; }
+  .buoy-card.expanded .btn.details .chevron { transform: rotate(180deg); }
+
+  /* ---------- weather section ---------- */
+
+  .weather-layout { grid-column: span 6; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 1rem; }
+  .compass-panel { padding: 1.75rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .compass-panel svg { width: 160px; height: 160px; }
+  .wind-readout { text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .wind-readout .big { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wind-readout .small { font-size: 0.75rem; color: var(--muted); }
+
+  #pressureChart { width: 100%; height: 90px; display: block; margin-top: 0.5rem; }
+
+  /* ---------- log ---------- */
+
+  .log-panel { grid-column: span 6; padding: 1.75rem 2rem; }
+  .log-list { display: flex; flex-direction: column; }
+  .log-item {
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--grid-line);
+    align-items: flex-start;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 0.45rem; flex-shrink: 0; }
+  .log-dot.info { background: var(--tide); }
+  .log-dot.warn { background: var(--status-warn); }
+  .log-dot.bad { background: var(--status-bad); }
+  .log-time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.76rem; color: var(--faint); width: 4.2rem; flex-shrink: 0; font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
+  .log-text { font-size: 0.88rem; color: var(--ink); line-height: 1.4; }
+  .log-text span { color: var(--muted); }
+
+  footer.site-footer {
+    grid-column: span 6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0.25rem 0;
+    font-size: 0.75rem;
+    color: var(--faint);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  /* ---------- floating actions ---------- */
+
+  .floating-actions {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: flex-end;
+  }
+  .floating-actions .btn { box-shadow: 0 14px 30px -12px var(--glass-shadow); }
+  #backTop { opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; }
+  #backTop.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  /* ---------- reveal on scroll ---------- */
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .hero-anim { opacity: 0; transform: translateY(14px); animation: heroIn 0.7s ease forwards; animation-delay: calc(var(--i, 0) * 110ms + 0.1s); }
+  @keyframes heroIn { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    .weather-layout { grid-template-columns: 1fr; }
+    .extrema-table { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .hero { grid-column: span 2; }
+    .side-col { grid-column: span 2; flex-direction: row; flex-wrap: wrap; }
+    .side-col .panel { flex: 1 1 260px; }
+    .buoy-grid { grid-column: span 2; grid-template-columns: repeat(2, 1fr); }
+    .forecast-panel, .weather-layout, .log-panel, footer.site-footer { grid-column: span 2; }
+    footer.site-footer { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+    .masthead-meta { text-align: left; }
+    .nav-links { gap: 0.8rem; font-size: 0.72rem; }
+    .nav-brand span { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #caustics, .sheen { display: none; }
+    .buoy-card, .btn, .reveal, .hero-anim { transition: none !important; animation: none !important; opacity: 1 !important; transform: none !important; }
+    .tide-state .dot, .pill.good::before, .moon-disc, .hero::after, .wave-back, .wave-front { animation: none !important; }
+  }
+</style>
+
+<canvas id="caustics"></canvas>
+<div class="scrim"></div>
+<canvas class="grain" id="grain"></canvas>
+<div class="sheen"></div>
+
+<nav class="topnav glass">
+  <div class="nav-brand">🌊 <span>Meridian Point</span></div>
+  <div class="nav-links">
+    <a href="#overview" data-nav>Overview</a>
+    <a href="#forecast" data-nav>Forecast</a>
+    <a href="#buoys" data-nav>Buoys</a>
+    <a href="#weather" data-nav>Weather</a>
+    <a href="#log" data-nav>Station Log</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost icon" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</nav>
+
+<main>
+  <section class="view" id="overview">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Meridian Point · 41.28° N, 70.10° W</p>
+        <h1>Tidewatch Station 4</h1>
+      </div>
+      <div class="masthead-meta">
+        <div>Local time <strong id="clock">--:--:--</strong></div>
+        <div>Barometric pressure <strong>1013.2 hPa</strong> <span style="color:var(--status-bad)">↓</span></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="glass hero">
+        <div class="hero-top hero-anim" style="--i:0">
+          <span class="hero-label">Sea state, right now</span>
+          <span class="tide-state"><span class="dot"></span>Rising · slack in 1h 40m</span>
+        </div>
+        <div class="hero-reading hero-anim" style="--i:1">
+          <span class="num" id="heroNum">0.0</span>
+          <span class="unit">m tide height</span>
+        </div>
+        <p class="hero-caption hero-anim" style="--i:2">Wave height 0.6 m at 7 s period, wind swell from the southeast. Water temperature 14.8 °C.</p>
+        <div class="hero-actions hero-anim" style="--i:3">
+          <a class="btn btn-primary" href="#forecast">7-day forecast →</a>
+          <a class="btn btn-ghost" href="#buoys">Buoy network</a>
+        </div>
+        <div class="tide-chart-wrap hero-anim" style="--i:4">
+          <canvas id="tideChart" width="640" height="120"></canvas>
+          <div class="tide-marks" id="todayMarks"></div>
+        </div>
+      </section>
+
+      <div class="side-col">
+        <section class="glass panel reveal">
+          <h2 class="label">Weather</h2>
+          <dl class="weather-grid">
+            <div class="stat"><dt>Wind</dt><dd>14 <small>kt SE</small></dd></div>
+            <div class="stat"><dt>Air temp</dt><dd>16.1 <small>°C</small></dd></div>
+            <div class="stat"><dt>Visibility</dt><dd>9.0 <small>nmi</small></dd></div>
+            <div class="stat"><dt>Cloud cover</dt><dd>62 <small>%</small></dd></div>
+          </dl>
+          <a class="btn btn-ghost chip" style="margin-top:1rem" href="#weather">Full report →</a>
+        </section>
+        <section class="glass panel reveal">
+          <h2 class="label">Moon</h2>
+          <div class="moon-row">
+            <div class="moon-disc" aria-hidden="true"></div>
+            <div class="moon-text">
+              <div class="name">Waxing gibbous</div>
+              <div class="sub">78% illuminated · full in 4d</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave-divider reveal" aria-hidden="true">
+    <svg class="wave-back" viewBox="0 0 2400 200" preserveAspectRatio="none">
+      <path d="M0,100 C100,50 300,150 400,100 C500,50 700,150 800,100 C900,50 1100,150 1200,100 C1300,50 1500,150 1600,100 C1700,50 1900,150 2000,100 C2100,50 2300,150 2400,100 L2400,200 L0,200 Z" style="fill:var(--accent)" />
+    </svg>
+    <svg class="wave-front" viewBox="0 0 2400 200" preserveAspectRatio="none">
+      <path d="M0,110 C120,150 280,60 400,110 C520,150 680,60 800,110 C920,150 1080,60 1200,110 C1320,150 1480,60 1600,110 C1720,150 1880,60 2000,110 C2120,150 2280,60 2400,110 L2400,200 L0,200 Z" style="fill:var(--tide)" />
+    </svg>
+  </div>
+
+  <section class="view" id="forecast">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">Seven-day outlook</p>
+        <h2 class="section-title">Tide Forecast</h2>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="glass forecast-panel reveal">
+        <div class="day-select" id="daySelect"></div>
+        <div id="forecastChartWrap">
+          <canvas id="forecastChart" width="900" height="220"></canvas>
+        </div>
+        <div class="extrema-table" id="extremaTable"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="buoys">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">Live network · 6 stations</p>
+        <h2 class="section-title">Buoy Network</h2>
+      </div>
+      <div class="filter-row">
+        <button class="btn chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="btn chip" data-filter="good" aria-pressed="false">Online</button>
+        <button class="btn chip" data-filter="warn" aria-pressed="false">Reporting</button>
+        <button class="btn chip" data-filter="bad" aria-pressed="false">Offline</button>
+      </div>
+    </div>
+    <div class="grid" id="buoyGrid"></div>
+  </section>
+
+  <section class="view" id="weather">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">Extended conditions</p>
+        <h2 class="section-title">Weather</h2>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="weather-layout reveal">
+        <section class="glass compass-panel">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="72" fill="none" stroke="var(--grid-line)" stroke-width="1.5" />
+            <circle cx="80" cy="80" r="50" fill="none" stroke="var(--grid-line)" stroke-width="1" />
+            <text x="80" y="18" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">N</text>
+            <text x="146" y="84" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">E</text>
+            <text x="80" y="148" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">S</text>
+            <text x="16" y="84" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">W</text>
+            <g id="windArrow" transform="rotate(135 80 80)" style="transform-origin: 80px 80px; transition: transform 1.2s ease;">
+              <line x1="80" y1="80" x2="80" y2="26" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+              <polygon points="80,16 74,32 86,32" fill="var(--accent)" />
+            </g>
+            <circle cx="80" cy="80" r="4" fill="var(--ink)" />
+          </svg>
+          <div class="wind-readout">
+            <div class="big">14 kt</div>
+            <div class="small">from the southeast, gusting 21 kt</div>
+          </div>
+        </section>
+        <section class="glass panel">
+          <h2 class="label">24h Pressure Trend</h2>
+          <canvas id="pressureChart" width="260" height="90"></canvas>
+          <dl class="weather-grid" style="margin-top:1rem">
+            <div class="stat"><dt>Now</dt><dd>1013.2 <small>hPa</small></dd></div>
+            <div class="stat"><dt>Trend</dt><dd>−1.4 <small>hPa/6h</small></dd></div>
+          </dl>
+        </section>
+        <section class="glass panel">
+          <h2 class="label">Conditions</h2>
+          <dl class="weather-grid">
+            <div class="stat"><dt>Dew point</dt><dd>11.4 <small>°C</small></dd></div>
+            <div class="stat"><dt>Humidity</dt><dd>78 <small>%</small></dd></div>
+            <div class="stat"><dt>UV index</dt><dd>3 <small>mod</small></dd></div>
+            <div class="stat"><dt>Sunset</dt><dd>19:42 <small>local</small></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="log">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">Automated · last 24 hours</p>
+        <h2 class="section-title">Station Log</h2>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="glass log-panel reveal">
+        <div class="log-list" id="logList"></div>
+      </section>
+      <footer class="site-footer">
+        <span>NOAA-style demo data · not for navigation</span>
+        <span id="themeNote">Following system theme</span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<div class="floating-actions">
+  <button id="backTop" class="btn btn-ghost icon" aria-label="Back to top">↑</button>
+  <button id="jumpNow" class="btn btn-primary">Jump to now</button>
+</div>
+
+<script>
+  /* ---------------- clock ---------------- */
+  (function () {
+    var clockEl = document.getElementById('clock');
+    function tick() {
+      var d = new Date();
+      var h = String(d.getHours()).padStart(2, '0');
+      var m = String(d.getMinutes()).padStart(2, '0');
+      var s = String(d.getSeconds()).padStart(2, '0');
+      clockEl.textContent = h + ':' + m + ':' + s;
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+
+  /* ---------------- theme toggle ---------------- */
+  (function () {
+    var btn = document.getElementById('themeToggle');
+    var note = document.getElementById('themeNote');
+    var root = document.documentElement;
+    var state = 'system';
+    btn.addEventListener('click', function () {
+      state = state === 'system' ? 'dark' : state === 'dark' ? 'light' : 'system';
+      if (state === 'system') { root.removeAttribute('data-theme'); note.textContent = 'Following system theme'; btn.textContent = '◐'; }
+      else if (state === 'dark') { root.setAttribute('data-theme', 'dark'); note.textContent = 'Night watch'; btn.textContent = '●'; }
+      else { root.setAttribute('data-theme', 'light'); note.textContent = 'Day watch'; btn.textContent = '○'; }
+    });
+  })();
+
+  /* ---------------- grain texture ---------------- */
+  (function () {
+    var c = document.getElementById('grain');
+    var ctx = c.getContext('2d');
+    var size = 128;
+    c.width = size; c.height = size;
+    var imgData = ctx.createImageData(size, size);
+    for (var i = 0; i < imgData.data.length; i += 4) {
+      var v = Math.random() * 255;
+      imgData.data[i] = v; imgData.data[i+1] = v; imgData.data[i+2] = v; imgData.data[i+3] = 255;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    var url = c.toDataURL();
+    c.style.width = '100%'; c.style.height = '100%';
+    c.style.background = 'url(' + url + ')';
+    c.style.backgroundSize = '128px 128px';
+    c.style.imageRendering = 'pixelated';
+  })();
+
+  /* ---------------- tide math (shared) ---------------- */
+  function minutesToHMS(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var h = Math.floor(min / 60), m = Math.round(min % 60);
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+  }
+
+  var baseLows = [192, 941];
+  var baseHighs = [564, 1318];
+  var lowVals = [0.4, 0.5, 0.6, 0.7, 0.6, 0.5, 0.4];
+  var highVals = [2.6, 2.5, 2.4, 2.3, 2.4, 2.5, 2.6];
+  var dayLabels = ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  function getDayExtrema(dayIndex) {
+    var offset = 50 * dayIndex;
+    return {
+      low1: (baseLows[0] + offset) % 1440,
+      low2: (baseLows[1] + offset) % 1440,
+      high1: (baseHighs[0] + offset) % 1440,
+      high2: (baseHighs[1] + offset) % 1440,
+      lowVal: lowVals[dayIndex],
+      highVal: highVals[dayIndex]
+    };
+  }
+
+  function tideHeightAt(min, ex) {
+    var pts = [
+      [ex.low1 - 1440, ex.lowVal],
+      [ex.high1, ex.highVal],
+      [ex.low2, ex.lowVal],
+      [ex.high2, ex.highVal],
+      [ex.low1 + 1440, ex.lowVal]
+    ];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1];
+      if (min >= a[0] && min <= b[0]) {
+        var t = (min - a[0]) / (b[0] - a[0]);
+        var eased = 0.5 - 0.5 * Math.cos(Math.PI * t);
+        return a[1] + (b[1] - a[1]) * eased;
+      }
+    }
+    return 1.5;
+  }
+
+  function styleColor(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  }
+
+  function drawTide(canvas, dayIndex, showNow) {
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var cssW = canvas.clientWidth || canvas.width;
+    var cssH = canvas.clientHeight || canvas.height;
+    canvas.width = cssW * dpr;
+    canvas.height = cssH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var ex = getDayExtrema(dayIndex);
+    var tideColor = styleColor('--tide');
+    var gridColor = styleColor('--grid-line');
+    var w = cssW, h = cssH;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    for (var gy = 0; gy <= 2; gy++) {
+      var y = 14 + (h - 30) * (gy / 2);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    var minVal = 0, maxVal = 3, padTop = 14, padBottom = 16;
+    function yFor(val) { return padTop + (h - padTop - padBottom) * (1 - (val - minVal) / (maxVal - minVal)); }
+
+    ctx.beginPath();
+    var first = true;
+    for (var min = 0; min <= 1440; min += 8) {
+      var x = (min / 1440) * w;
+      var y = yFor(tideHeightAt(min, ex));
+      if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = tideColor;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.lineTo(w, h - padBottom);
+    ctx.lineTo(0, h - padBottom);
+    ctx.closePath();
+    var fillGrad = ctx.createLinearGradient(0, padTop, 0, h - padBottom);
+    fillGrad.addColorStop(0, tideColor);
+    fillGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = fillGrad;
+    ctx.globalAlpha = 0.32;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (showNow) {
+      var now = new Date();
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      var nowX = (nowMin / 1440) * w;
+      var nowY = yFor(tideHeightAt(nowMin, ex));
+      ctx.beginPath(); ctx.moveTo(nowX, padTop); ctx.lineTo(nowX, h - padBottom);
+      ctx.strokeStyle = gridColor; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(nowX, nowY, 4.5, 0, Math.PI * 2); ctx.fillStyle = tideColor; ctx.fill();
+      ctx.beginPath(); ctx.arc(nowX, nowY, 7.5, 0, Math.PI * 2); ctx.strokeStyle = tideColor; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------------- hero + today marks ---------------- */
+  (function () {
+    var todayEx = getDayExtrema(0);
+    document.getElementById('todayMarks').innerHTML =
+      '<span>Low <strong>' + minutesToHMS(todayEx.low1) + '</strong> · ' + todayEx.lowVal.toFixed(1) + ' m</span>' +
+      '<span>High <strong>' + minutesToHMS(todayEx.high1) + '</strong> · ' + todayEx.highVal.toFixed(1) + ' m</span>' +
+      '<span>Low <strong>' + minutesToHMS(todayEx.low2) + '</strong> · ' + todayEx.lowVal.toFixed(1) + ' m</span>' +
+      '<span>High <strong>' + minutesToHMS(todayEx.high2) + '</strong> · ' + todayEx.highVal.toFixed(1) + ' m</span>';
+
+    var tideCanvas = document.getElementById('tideChart');
+    function redrawToday() { drawTide(tideCanvas, 0, true); }
+    redrawToday();
+    window.addEventListener('resize', redrawToday);
+    setInterval(redrawToday, 30000);
+    var mql = window.matchMedia('(prefers-color-scheme: dark)');
+    mql.addEventListener && mql.addEventListener('change', redrawToday);
+    new MutationObserver(redrawToday).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    var heroNum = document.getElementById('heroNum');
+    var target = tideHeightAt(new Date().getHours() * 60 + new Date().getMinutes(), todayEx);
+    var start = null, dur = 1400;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      heroNum.textContent = (target * eased).toFixed(1);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroNum.textContent = target.toFixed(1);
+    } else {
+      requestAnimationFrame(step);
+    }
+  })();
+
+  /* ---------------- forecast section ---------------- */
+  (function () {
+    var daySelect = document.getElementById('daySelect');
+    var chartWrap = document.getElementById('forecastChartWrap');
+    var forecastCanvas = document.getElementById('forecastChart');
+    var extremaTable = document.getElementById('extremaTable');
+    var selected = 0;
+
+    dayLabels.forEach(function (label, i) {
+      var b = document.createElement('button');
+      b.className = 'btn day';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (selected === i) return;
+        selected = i;
+        Array.prototype.forEach.call(daySelect.children, function (el, j) {
+          el.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        render();
+      });
+      daySelect.appendChild(b);
+    });
+
+    function render() {
+      var ex = getDayExtrema(selected);
+      chartWrap.style.opacity = '0';
+      setTimeout(function () {
+        drawTide(forecastCanvas, selected, selected === 0);
+        chartWrap.style.opacity = '1';
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);
+
+      extremaTable.innerHTML =
+        '<div class="extrema-cell"><div class="k">Low</div><div class="v">' + minutesToHMS(ex.low1) + ' · ' + ex.lowVal.toFixed(1) + 'm</div></div>' +
+        '<div class="extrema-cell"><div class="k">High</div><div class="v">' + minutesToHMS(ex.high1) + ' · ' + ex.highVal.toFixed(1) + 'm</div></div>' +
+        '<div class="extrema-cell"><div class="k">Low</div><div class="v">' + minutesToHMS(ex.low2) + ' · ' + ex.lowVal.toFixed(1) + 'm</div></div>' +
+        '<div class="extrema-cell"><div class="k">High</div><div class="v">' + minutesToHMS(ex.high2) + ' · ' + ex.highVal.toFixed(1) + 'm</div></div>';
+    }
+    render();
+    window.addEventListener('resize', function () { drawTide(forecastCanvas, selected, selected === 0); });
+  })();
+
+  /* ---------------- buoys ---------------- */
+  (function () {
+    var buoys = [
+      { id: '4A', status: 'good', zone: 'Nearshore', ping: '12s', battery: 94, wave: '0.5 m', temp: '14.9°C' },
+      { id: '4B', status: 'good', zone: 'Nearshore', ping: '9s', battery: 88, wave: '0.6 m', temp: '14.8°C' },
+      { id: '4C', status: 'warn', zone: 'Mid-channel', ping: '4m', battery: 41, wave: '0.8 m', temp: '14.2°C' },
+      { id: '4D', status: 'bad', zone: 'Outer point', ping: '—', battery: 18, wave: '—', temp: '—' },
+      { id: '4E', status: 'good', zone: 'Mid-channel', ping: '18s', battery: 76, wave: '0.7 m', temp: '14.5°C' },
+      { id: '4F', status: 'good', zone: 'Outer point', ping: '22s', battery: 81, wave: '0.9 m', temp: '13.9°C' }
+    ];
+    var statusLabel = { good: 'Online', warn: 'Reporting', bad: 'Offline' };
+    var grid = document.getElementById('buoyGrid');
+
+    buoys.forEach(function (b) {
+      var card = document.createElement('section');
+      card.className = 'glass buoy-card reveal';
+      card.setAttribute('data-status', b.status);
+      card.innerHTML =
+        '<div class="buoy-top"><span class="buoy-id">Buoy ' + b.id + '</span><span class="pill ' + b.status + '">' + statusLabel[b.status] + '</span></div>' +
+        '<p class="buoy-meta">' + b.zone + ' · last ping <strong>' + b.ping + '</strong>. Battery <strong>' + b.battery + '%</strong>.</p>' +
+        '<button class="btn btn-ghost chip details" aria-expanded="false">Details <span class="chevron">⌄</span></button>' +
+        '<div class="buoy-detail"><div>Wave height<br><b>' + b.wave + '</b></div><div>Water temp<br><b>' + b.temp + '</b></div></div>';
+      card.style.gridColumn = 'span 2';
+      grid.appendChild(card);
+
+      card.querySelector('.details').addEventListener('click', function () {
+        var expanded = card.classList.toggle('expanded');
+        this.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+    });
+
+    var filterBtns = document.querySelectorAll('[data-filter]');
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        btn.setAttribute('aria-pressed', 'true');
+        var f = btn.getAttribute('data-filter');
+        document.querySelectorAll('.buoy-card').forEach(function (card) {
+          var match = f === 'all' || card.getAttribute('data-status') === f;
+          card.classList.toggle('hidden-filter', !match);
+        });
+      });
+    });
+
+    observeReveal();
+  })();
+
+  /* ---------------- weather: compass + pressure ---------------- */
+  (function () {
+    var canvas = document.getElementById('pressureChart');
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var readings = [1017.8, 1017.1, 1016.6, 1015.9, 1015.2, 1014.6, 1014.0, 1013.2];
+
+    function draw() {
+      var cssW = canvas.clientWidth || 260, cssH = canvas.clientHeight || 90;
+      canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+      var min = Math.min.apply(null, readings) - 0.5, max = Math.max.apply(null, readings) + 0.5;
+      var tideColor = styleColor('--status-bad');
+      function pt(i) { return [ (i/(readings.length-1)) * cssW, cssH - ((readings[i]-min)/(max-min)) * (cssH-10) - 5 ]; }
+      ctx.beginPath();
+      readings.forEach(function (v, i) { var p = pt(i); if (i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); });
+      ctx.strokeStyle = tideColor; ctx.lineWidth = 2; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke();
+      var last = pt(readings.length-1);
+      ctx.beginPath(); ctx.arc(last[0], last[1], 3.5, 0, Math.PI*2); ctx.fillStyle = tideColor; ctx.fill();
+    }
+    draw();
+    window.addEventListener('resize', draw);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
+
+  /* ---------------- log ---------------- */
+  (function () {
+    var entries = [
+      { time: '06:12', level: 'bad', text: 'Buoy 4D lost signal — no uplink from outer point.' },
+      { time: '07:40', level: 'info', text: 'Low tide recorded at Station 4 — 0.4 m.' },
+      { time: '09:24', level: 'info', text: 'High tide recorded at Station 4 — 2.6 m.' },
+      { time: '11:05', level: 'warn', text: 'Buoy 4C battery below 45% — schedule service.' },
+      { time: '13:30', level: 'info', text: 'Barometric pressure trending down, −1.4 hPa over 6h.' },
+      { time: '15:41', level: 'info', text: 'Low tide recorded at Station 4 — 0.5 m.' }
+    ];
+    var list = document.getElementById('logList');
+    entries.forEach(function (e, i) {
+      var row = document.createElement('div');
+      row.className = 'log-item reveal';
+      row.style.setProperty('--i', i);
+      row.innerHTML = '<span class="log-dot ' + e.level + '"></span><span class="log-time">' + e.time + '</span><span class="log-text">' + e.text + '</span>';
+      list.appendChild(row);
+    });
+    observeReveal();
+  })();
+
+  /* ---------------- scroll reveal ---------------- */
+  function observeReveal() {
+    var els = document.querySelectorAll('.reveal:not([data-observed])');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el, i) {
+      el.setAttribute('data-observed', '1');
+      if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i % 6);
+      io.observe(el);
+    });
+  }
+  observeReveal();
+
+  /* ---------------- nav active link + back-to-top ---------------- */
+  (function () {
+    var links = document.querySelectorAll('.nav-links a');
+    var sections = document.querySelectorAll('section.view');
+    var byId = {};
+    links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var link = byId[entry.target.id];
+        if (!link) return;
+        if (entry.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove('active'); });
+          link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+
+    var backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', function () {
+      backTop.classList.toggle('show', window.scrollY > 500);
+    }, { passive: true });
+
+    backTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('jumpNow').addEventListener('click', function () {
+      document.getElementById('overview').scrollIntoView({ behavior: 'smooth' });
+    });
+  })();
+
+  /* ---------------- background caustics (bigger, more color) ---------------- */
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canvas = document.getElementById('caustics');
+    if (reduce || !canvas) return;
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w, h;
+
+    function resize() {
+      w = window.innerWidth; h = document.documentElement.scrollHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    new ResizeObserver(resize).observe(document.body);
+
+    var blobs = [
+      { x: 0.1, y: 0.06, r: 0.7, speed: 0.00012, phase: 0 },
+      { x: 0.88, y: 0.14, r: 0.62, speed: 0.00009, phase: 2 },
+      { x: 0.45, y: 0.32, r: 0.75, speed: 0.00014, phase: 4 },
+      { x: 0.15, y: 0.55, r: 0.6, speed: 0.0001, phase: 1 },
+      { x: 0.8, y: 0.62, r: 0.68, speed: 0.00011, phase: 3 },
+      { x: 0.35, y: 0.85, r: 0.72, speed: 0.00013, phase: 5 },
+      { x: 0.65, y: 0.95, r: 0.55, speed: 0.00008, phase: 6 }
+    ];
+
+    function isDark() {
+      var attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'dark') return true;
+      if (attr === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function frame(t) {
+      ctx.clearRect(0, 0, w, h);
+      var dark = isDark();
+      var teal = dark ? '61,208,201' : '31,158,150';
+      var amber = dark ? '242,163,64' : '217,117,54';
+      blobs.forEach(function (b, i) {
+        var cx = (b.x + 0.08 * Math.sin(t * b.speed + b.phase)) * w;
+        var cy = (b.y + 0.05 * Math.cos(t * b.speed * 1.3 + b.phase)) * h;
+        var r = b.r * Math.max(w, 900) * 0.55;
+        var color = i % 3 === 0 ? amber : teal;
+        var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, 'rgba(' + color + ',0.22)');
+        grad.addColorStop(1, 'rgba(' + color + ',0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
